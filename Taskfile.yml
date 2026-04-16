@@ -1,0 +1,38 @@
+version: '3'
+
+vars:
+  IMAGE_NAME: ha-git-sync
+  BASE_IMAGE: ghcr.io/home-assistant/aarch64-base:3.23
+
+tasks:
+  pre-commit:install:
+    desc: Install pre-commit hooks
+    cmds:
+      - uv run pre-commit install
+      
+  test:
+    desc: Run all tests
+    cmds:
+      - bash test/test_reload_map.sh
+      - bash test/test_sync.sh
+
+  test:unit:
+    desc: Run unit tests only
+    cmds:
+      - bash test/test_reload_map.sh
+
+  test:integration:
+    desc: Run integration tests only
+    cmds:
+      - bash test/test_sync.sh
+
+  build:
+    desc: Build the Docker image
+    cmds:
+      - docker build --platform linux/arm64 --build-arg BUILD_FROM={{.BASE_IMAGE}} -t {{.IMAGE_NAME}} .
+
+  shell:
+    desc: Open a shell in the built image
+    deps: [build]
+    cmds:
+      - docker run --rm -it --platform linux/arm64 --entrypoint bash {{.IMAGE_NAME}}

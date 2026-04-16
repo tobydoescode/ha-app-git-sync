@@ -1,0 +1,132 @@
+version: "1.0.0"
+slug: git_sync
+name: Git Sync with Selective Reload
+description: >-
+  Pulls configuration from a git repository and intelligently reloads
+  only the affected domains instead of performing a full restart.
+  Supports SOPS-encrypted secrets and webhook triggers.
+arch:
+  - aarch64
+  - amd64
+boot: manual
+startup: services
+hassio_api: true
+hassio_role: homeassistant
+init: false
+map:
+  - config:rw
+ports:
+  8199/tcp: null
+ports_description:
+  8199/tcp: Webhook listener port
+options:
+  repository: ""
+  branch: main
+  ssh_key: ""
+  git_token: ""
+  poll_interval: 300
+  auto_restart: true
+  check_config: true
+  restart_on_unknown: true
+  reload_map: |
+    [automation/reload]
+    automations.yaml
+    automations/*
+    automation/*
+
+    [script/reload]
+    scripts.yaml
+    scripts/*
+
+    [scene/reload]
+    scenes.yaml
+    scenes/*
+
+    [group/reload]
+    groups.yaml
+
+    [homeassistant/reload_core_config]
+    customize.yaml
+    customize_glob.yaml
+
+    [input_boolean/reload]
+    input_boolean*.yaml
+
+    [input_number/reload]
+    input_number*.yaml
+
+    [input_select/reload]
+    input_select*.yaml
+
+    [input_text/reload]
+    input_text*.yaml
+
+    [input_datetime/reload]
+    input_datetime*.yaml
+
+    [input_button/reload]
+    input_button*.yaml
+
+    [template/reload]
+    template.yaml
+    templates/*
+
+    [frontend/reload_themes]
+    themes.yaml
+    themes/*
+
+    [zone/reload]
+    zones.yaml
+
+    [timer/reload]
+    timers.yaml
+
+    [counter/reload]
+    counters.yaml
+
+    [person/reload]
+    persons.yaml
+
+    [schedule/reload]
+    schedules.yaml
+
+    [RESTART]
+    configuration.yaml
+    secrets.yaml
+    secrets.enc.yaml
+    packages/*
+    custom_components/*
+
+    [IGNORE]
+    .gitignore
+    .git/*
+    README*
+    LICENSE*
+    *.md
+    .sops.yaml
+    ui-lovelace.yaml
+    lovelace/*
+    dashboards/*
+  sops_enabled: false
+  sops_age_key_file: ""
+  sops_files:
+    - "secrets.enc.yaml = secrets.yaml"
+    - "esphome/secrets.enc.yaml = esphome/secrets.yaml"
+  webhook_enabled: false
+  webhook_port: 8199
+schema:
+  repository: url
+  branch: str
+  ssh_key: str?
+  git_token: str?
+  poll_interval: "int(30,86400)"
+  auto_restart: bool
+  check_config: bool
+  restart_on_unknown: bool
+  reload_map: str
+  sops_enabled: bool
+  sops_age_key_file: str?
+  sops_files:
+    - str
+  webhook_enabled: bool
+  webhook_port: "int(1024,65535)"
