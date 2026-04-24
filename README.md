@@ -1,4 +1,4 @@
-# Home Assistant Git Sync
+# Home Assistant Config Sync
 
 A Home Assistant add-on that pulls configuration from a git repository and intelligently reloads only the affected domains instead of performing a full restart. Supports SOPS-encrypted secrets and webhook triggers.
 
